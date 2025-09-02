@@ -108,14 +108,17 @@ void handleSerialCommands()
             buzzerState = false;
         }
 
-        if (cmd.startsWith("WS")) {
+        if (cmd.startsWith("WS"))
+        {
             int idxSeparator = cmd.indexOf(':');
-            if (idxSeparator > 2) { 
+            if (idxSeparator > 2)
+            {
                 String numStr = cmd.substring(2, idxSeparator);
                 int relayNum = numStr.toInt(); // nomor relay (1-10)
                 String stateStr = cmd.substring(idxSeparator + 1);
 
-                if (relayNum >= 1 && relayNum <= 14) {
+                if (relayNum >= 1 && relayNum <= 16)
+                {
                     bool newState = (stateStr == "1");
                     outputState[relayNum - 1] = newState;
                     digitalWrite(relayPins[relayNum - 1], newState ? LOW : HIGH);
@@ -129,7 +132,6 @@ void handleSerialCommands()
             }
         }
     }
-    
 }
 
 void handleDimmer()
