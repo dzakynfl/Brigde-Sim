@@ -12,7 +12,7 @@ const char *buttonNames[10] = {
 };
 
 // Index relay yang bisa dikontrol via serial (ME1..PWR)
-const int allowedSerialRelays[] = {0,1,2,3,4,5,6,7};
+const int allowedSerialRelays[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 const int numAllowed = sizeof(allowedSerialRelays) / sizeof(allowedSerialRelays[0]);
 
 const int buttonPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
@@ -60,7 +60,7 @@ void loop()
         prevButtonState[i] = currentState;
     }
 
-    //Cek dimmer (potensiometer)
+    // Cek dimmer (potensiometer)
     int dimmerRaw = analogRead(dimmerPin);
     int dimmerValue = map(dimmerRaw, 0, 1023, 0, 255);
     if (dimmerValue != prevDimmerValue)
@@ -86,26 +86,30 @@ void loop()
             buzzerState = false;
         }
 
-        if (input.startsWith("RA")) { // Command format: RLx:y
-        int idxSeparator = input.indexOf(':');
-        if (idxSeparator > 2) {
-            int relayNum = input.substring(2, idxSeparator).toInt(); // ambil nomor relay (1-10)
-            String stateStr = input.substring(idxSeparator + 1);
+        if (input.startsWith("RA"))
+        { // Command format: RLx:y
+            int idxSeparator = input.indexOf(':');
+            if (idxSeparator > 2)
+            {
+                int relayNum = input.substring(2, idxSeparator).toInt(); // ambil nomor relay (1-10)
+                String stateStr = input.substring(idxSeparator + 1);
 
-            // cek apakah relayNum masuk daftar allowed
-            for (int i = 0; i < numAllowed; i++) {
-                if (relayNum == (allowedSerialRelays[i] + 1)) {
-                    bool newState = (stateStr == "1");
-                    ledState[relayNum - 1] = newState;
-                    digitalWrite(relayPins[relayNum - 1], newState ? LOW : HIGH);
+                // cek apakah relayNum masuk daftar allowed
+                for (int i = 0; i < numAllowed; i++)
+                {
+                    if (relayNum == (allowedSerialRelays[i] + 1))
+                    {
+                        bool newState = (stateStr == "1");
+                        ledState[relayNum - 1] = newState;
+                        digitalWrite(relayPins[relayNum - 1], newState ? LOW : HIGH);
 
-                    // Feedback serial
-                    Serial.print(buttonNames[relayNum - 1]);
-                    Serial.print(":");
-                    Serial.println(newState ? "1" : "0");
+                        // Feedback serial
+                        Serial.print(buttonNames[relayNum - 1]);
+                        Serial.print(":");
+                        Serial.println(newState ? "1" : "0");
+                    }
                 }
             }
-        }
         }
     }
 
