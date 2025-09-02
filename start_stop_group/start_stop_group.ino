@@ -79,8 +79,8 @@ void loop()
     // SS1–SS5 logic (2 pin: NO dan NC)
     for (int i = 0; i < 5; i++)
     {
-         bool startPressed = digitalRead(buttonOnPins[i]) == LOW;     // NO aktif saat ditekan
-        bool stopReleased = digitalRead(buttonOffPins[i]) == HIGH;   // NC = HIGH saat ditekan (karena normally closed terbuka)
+        bool startPressed = digitalRead(buttonOnPins[i]) == LOW;   // NO aktif saat ditekan
+        bool stopReleased = digitalRead(buttonOffPins[i]) == HIGH; // NC = HIGH saat ditekan (karena normally closed terbuka)
 
         static bool wasStartPressed[5] = {false};
         static bool wasStopReleased[5] = {false};
@@ -176,6 +176,29 @@ void loop()
         {
             digitalWrite(led2RelayPin, HIGH);
             led2State = false;
+        }
+        else if (input.startsWith("GA"))
+        {
+            int idxSeparator = input.indexOf(':');
+            if (idxSeparator > 2)
+            {
+                String numStr = input.substring(2, idxSeparator);
+                int relayNum = numStr.toInt(); // nomor relay (1-3)
+                String stateStr = input.substring(idxSeparator + 1);
+
+                if (relayNum >= 1 && relayNum <= 3)
+                {
+                    bool newState = (stateStr == "1");
+                    relayState[relayNum - 1] = newState;
+                    digitalWrite(relayPins[relayNum - 1], newState ? LOW : HIGH);
+
+                    // Kirim status balik ke Serial
+                    Serial.print("GA");
+                    Serial.print(relayNum);
+                    Serial.print(":");
+                    Serial.println(newState ? "1" : "0");
+                }
+            }
         }
     }
 
